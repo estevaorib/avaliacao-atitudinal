@@ -17,7 +17,9 @@ function randomDelay(): number {
 // Retorna uma cópia do array
 export async function listStudents(): Promise<Student[]> {
   await delay(randomDelay());
+  //throw new Error("falha simulada na conexão");
   return MOCK_STUDENTS.map((student) => ({ ...student }));
+  //return [];
 }
 
 // Busca um estudante pelo id.
