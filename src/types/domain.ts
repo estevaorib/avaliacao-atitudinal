@@ -2,326 +2,317 @@ export type Uuid = string;
 
 export type IsoDateTime = `${number}-${number}-${number}T${string}Z`;
 
-export type TimeOfDay = `${number}:${number}`;
+export type Horario = `${number}:${number}`;
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
-export type UserRole = "teacher" | "coordinator" | "student" | "guardian";
+export type PerfilUsuario = "professor" | "coordenacao" | "estudante" | "responsavel";
 
 export type StudentStatus = "active" | "inactive" | "transferred";
 
-export type AttitudeResult = "highlight" | "neutral" | "needs_development";
+export type AttitudeScore = "destaque" | "neutro" | "a_desenvolver";
 
-export type EducationSegment = "elementary_1" | "elementary_2" | "high_school" | "technical_high_school";
+export type SegmentoEnsino = "fundamental_1" | "fundamental_2" | "ensino_medio" | "medio_tecnico";
 
-export type ManagementFunction = "course_coordinator" | "pedagogical_center" | "educational_guidance";
+export type FuncaoGestao = "coordenador_curso" | "nucleo_pedagogico" | "orientacao_educacional";
 
-export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+export type DiaSemana = "segunda" | "terca" | "quarta" | "quinta" | "sexta" | "sabado";
 
-export type SelfAssessmentScale = "need_help" | "sometimes" | "almost_always" | "always";
+export type EscalaAutoavaliacao = "preciso_de_ajuda" | "as_vezes" | "quase_sempre" | "sempre";
 
-export type ConversationType = "dispute" | "question" | "feedback_reply";
+export type TipoConversa = "contestacao" | "duvida" | "retorno_devolutiva";
 
-export type DisputeReason = "did_not_happen_that_way" | "missing_context" | "want_to_understand";
+export type MotivoContestacao = "nao_aconteceu_assim" | "faltou_contexto" | "quero_entender";
 
-export type ConversationStatus = "open" | "under_review" | "answered" | "escalated" | "resolved";
+export type StatusConversa = "aberta" | "em_analise" | "respondida" | "encaminhada" | "resolvida";
 
-export type MediationOutcome = "keep_record" | "adjust_to_neutral" | "remove_record";
+export type TipoDecisao = "manter_registro" | "ajustar_para_neutro" | "remover_registro";
 
-export type AlertCriterionType = "attitude_drop" | "absences" | "performance";
+export type TipoCriterio = "queda_atitudinal" | "faltas" | "desempenho";
 
-export type AlertLevel = "attention" | "priority";
+export type NivelAlerta = "atencao" | "prioritario";
 
-export type InterventionType = "student_conversation" | "family_contact" | "educational_guidance" | "classroom_plan" | "conversation_circle";
+export type TipoIntervencao = "conversa_estudante" | "contato_familia" | "orientacao_educacional" | "plano_em_sala" | "roda_de_conversa";
 
-export type InterventionStatus = "planned" | "in_progress" | "completed";
+export type StatusIntervencao = "planejada" | "em_andamento" | "concluida";
 
-export type NotificationType = "new_feedback" | "conversation_reply" | "intervention" | "self_assessment";
+export type TipoNotificacao = "nova_devolutiva" | "resposta_conversa" | "intervencao" | "autoavaliacao";
 
-export type AuditAction = "created" | "edited" | "voided" | "viewed" | "exported" | "replied" | "decided" | "alert_generated";
+export type AcaoAuditoria = "criou" | "editou" | "anulou" | "visualizou" | "exportou" | "respondeu" | "decidiu" | "gerou_alerta";
 
 export type Student = {
   id: Uuid;
-  name: string;
+  nome: string;
   registration: string;
-  birthDate: IsoDateTime;
+  dataNascimento: IsoDateTime;
   status: StudentStatus;
-  classId: Uuid;
+  turmaId: Uuid;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-type UserBase = {
+type UsuarioBase = {
   id: Uuid;
-  name: string;
+  nome: string;
   email: string;
-  active: boolean;
-  lastAccessAt: IsoDateTime | null;
+  ativo: boolean;
+  ultimoAcesso: IsoDateTime | null;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-export type Teacher = UserBase & { role: "teacher" };
+export type Professor = UsuarioBase & { perfil: "professor" };
 
-export type Coordinator = UserBase & {
-  role: "coordinator";
-  managementFunction: ManagementFunction;
-};
+export type Coordenador = UsuarioBase & { perfil: "coordenacao"; funcao: FuncaoGestao };
 
-export type Guardian = UserBase & {
-  role: "guardian";
-  phone: string | null;
-};
+export type Responsavel = UsuarioBase & { perfil: "responsavel"; telefone: string | null };
 
-export type StudentUser = UserBase & {
-  role: "student";
-  studentId: Uuid;
-};
+export type UsuarioEstudante = UsuarioBase & { perfil: "estudante"; estudanteId: Uuid };
 
-export type User = Teacher | Coordinator | Guardian | StudentUser;
+export type Usuario = Professor | Coordenador | Responsavel | UsuarioEstudante;
 
-export type GuardianStudent = {
+export type ResponsavelEstudante = {
   id: Uuid;
-  guardianId: Uuid;
-  studentId: Uuid;
+  responsavelId: Uuid;
+  estudanteId: Uuid;
   createdAt: IsoDateTime;
 };
 
-export type Course = {
+export type Curso = {
   id: Uuid;
-  name: string;
-  segment: EducationSegment;
-  coordinatorId: Uuid | null;
+  nome: string;
+  segmento: SegmentoEnsino;
+  coordenadorId: Uuid | null;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-export type SchoolClass = {
+export type Turma = {
   id: Uuid;
-  name: string;
-  grade: string;
-  schoolYear: number;
-  courseId: Uuid;
+  nome: string;
+  serie: string;
+  anoLetivo: number;
+  cursoId: Uuid;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-export type Subject = {
+export type Disciplina = {
   id: Uuid;
-  name: string;
+  nome: string;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-export type Lesson = {
+export type Aula = {
   id: Uuid;
-  teacherId: Uuid;
-  classId: Uuid;
-  subjectId: Uuid;
-  weekday: Weekday;
-  startTime: TimeOfDay;
-  endTime: TimeOfDay;
+  professorId: Uuid;
+  turmaId: Uuid;
+  disciplinaId: Uuid;
+  diaSemana: DiaSemana;
+  horaInicio: Horario;
+  horaFim: Horario;
   createdAt: IsoDateTime;
 };
 
-export type AcademicTerm = {
+export type PeriodoLetivo = {
   id: Uuid;
-  name: string;
-  number: number;
-  schoolYear: number;
-  startDate: IsoDateTime;
-  endDate: IsoDateTime;
+  nome: string;
+  numero: number;
+  anoLetivo: number;
+  dataInicio: IsoDateTime;
+  dataFim: IsoDateTime;
   createdAt: IsoDateTime;
 };
 
-export type AttitudeCategory = {
+export type CategoriaAtitude = {
   id: Uuid;
-  name: string;
-  description: string;
-  bnccCompetency: string | null;
-  caselCompetency: string | null;
-  active: boolean;
-  createdAt: IsoDateTime;
-  updatedAt: IsoDateTime;
-};
-
-export type AttitudeIndicator = {
-  id: Uuid;
-  categoryId: Uuid;
-  description: string;
-  active: boolean;
-  createdAt: IsoDateTime;
-};
-
-export type AttitudeAssessment = {
-  id: Uuid;
-  studentId: Uuid;
-  teacherId: Uuid;
-  categoryId: Uuid;
-  indicatorId: Uuid | null;
-  subjectId: Uuid | null;
-  termId: Uuid;
-  assessedAt: IsoDateTime;
-  result: AttitudeResult;
-  note: string | null;
-  voidedAt: IsoDateTime | null;
+  nome: string;
+  descricao: string;
+  competenciaBNCC: string | null;
+  competenciaCASEL: string | null;
+  ativa: boolean;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-export type SelfAssessment = {
+export type IndicadorAtitude = {
   id: Uuid;
-  teacherId: Uuid;
-  classId: Uuid;
-  termId: Uuid;
-  subjectId: Uuid | null;
-  dueAt: IsoDateTime;
+  categoriaId: Uuid;
+  descricao: string;
+  ativo: boolean;
   createdAt: IsoDateTime;
 };
 
-export type SelfAssessmentQuestion = {
+export type AvaliacaoAtitudinal = {
   id: Uuid;
-  selfAssessmentId: Uuid;
-  categoryId: Uuid | null;
-  prompt: string;
-  order: number;
-};
-
-export type SelfAssessmentAnswer = {
-  id: Uuid;
-  questionId: Uuid;
-  studentId: Uuid;
-  answer: SelfAssessmentScale;
-  comment: string | null;
-  answeredAt: IsoDateTime;
-};
-
-export type Feedback = {
-  id: Uuid;
-  studentId: Uuid;
-  teacherId: Uuid;
-  termId: Uuid;
-  subjectId: Uuid | null;
-  strengths: string;
-  toDevelop: string;
-  agreements: string | null;
-  familySupport: string | null;
-  sharedWithGuardian: boolean;
-  sentAt: IsoDateTime;
-  readConfirmedAt: IsoDateTime | null;
-  createdAt: IsoDateTime;
-};
-
-type ConversationSubject = { assessmentId: Uuid; feedbackId: null } | { assessmentId: null; feedbackId: Uuid };
-
-type ConversationKind = { type: "dispute"; reason: DisputeReason } | { type: Exclude<ConversationType, "dispute">; reason: null };
-
-export type Conversation = {
-  id: Uuid;
-  openedById: Uuid;
-  status: ConversationStatus;
-  openedAt: IsoDateTime;
-  closedAt: IsoDateTime | null;
-} & ConversationSubject & ConversationKind;
-
-export type Message = {
-  id: Uuid;
-  conversationId: Uuid;
-  authorId: Uuid;
-  text: string;
-  sentAt: IsoDateTime;
-};
-
-export type MediationDecision = {
-  id: Uuid;
-  conversationId: Uuid;
-  coordinatorId: Uuid;
-  decision: MediationOutcome;
-  justification: string;
-  decidedAt: IsoDateTime;
-};
-
-export type AcademicPerformance = {
-  id: Uuid;
-  studentId: Uuid;
-  termId: Uuid;
-  absenceRate: number;
-  averageGrade: number;
+  estudanteId: Uuid;
+  professorId: Uuid;
+  categoriaId: Uuid;
+  indicadorId: Uuid | null;
+  disciplinaId: Uuid | null;
+  periodoId: Uuid;
+  data: IsoDateTime;
+  resultado: AttitudeScore;
+  observacao: string | null;
+  anuladaEm: IsoDateTime | null;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-export type AlertCriterion = {
+export type Autoavaliacao = {
   id: Uuid;
-  type: AlertCriterionType;
-  threshold: number;
-  windowWeeks: number | null;
-  active: boolean;
+  professorId: Uuid;
+  turmaId: Uuid;
+  periodoId: Uuid;
+  disciplinaId: Uuid | null;
+  prazo: IsoDateTime;
+  createdAt: IsoDateTime;
+};
+
+export type PerguntaAutoavaliacao = {
+  id: Uuid;
+  autoavaliacaoId: Uuid;
+  categoriaId: Uuid | null;
+  enunciado: string;
+  ordem: number;
+};
+
+export type RespostaAutoavaliacao = {
+  id: Uuid;
+  perguntaId: Uuid;
+  estudanteId: Uuid;
+  resposta: EscalaAutoavaliacao;
+  comentario: string | null;
+  respondidaEm: IsoDateTime;
+};
+
+export type Devolutiva = {
+  id: Uuid;
+  estudanteId: Uuid;
+  professorId: Uuid;
+  periodoId: Uuid;
+  disciplinaId: Uuid | null;
+  pontosFortes: string;
+  paraDesenvolver: string;
+  combinados: string | null;
+  apoioDaFamilia: string | null;
+  compartilhadaComResponsavel: boolean;
+  enviadaEm: IsoDateTime;
+  leituraConfirmadaEm: IsoDateTime | null;
+  createdAt: IsoDateTime;
+};
+
+type AssuntoConversa = { avaliacaoId: Uuid; devolutivaId: null } | { avaliacaoId: null; devolutivaId: Uuid };
+
+type TipoEMotivoConversa = { tipo: "contestacao"; motivo: MotivoContestacao } | { tipo: Exclude<TipoConversa, "contestacao">; motivo: null };
+
+export type Conversa = {
+  id: Uuid;
+  abertaPorId: Uuid;
+  status: StatusConversa;
+  abertaEm: IsoDateTime;
+  encerradaEm: IsoDateTime | null;
+} & AssuntoConversa & TipoEMotivoConversa;
+
+export type Mensagem = {
+  id: Uuid;
+  conversaId: Uuid;
+  autorId: Uuid;
+  texto: string;
+  enviadaEm: IsoDateTime;
+};
+
+export type DecisaoMediacao = {
+  id: Uuid;
+  conversaId: Uuid;
+  coordenadorId: Uuid;
+  decisao: TipoDecisao;
+  justificativa: string;
+  decididaEm: IsoDateTime;
+};
+
+export type DesempenhoAcademico = {
+  id: Uuid;
+  estudanteId: Uuid;
+  periodoId: Uuid;
+  percentualFaltas: number;
+  mediaGeral: number;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 };
 
-export type EarlyAlert = {
+export type CriterioAlerta = {
   id: Uuid;
-  studentId: Uuid;
-  level: AlertLevel;
-  resolved: boolean;
-  generatedAt: IsoDateTime;
-};
-
-export type EarlyAlertCriterion = {
-  id: Uuid;
-  alertId: Uuid;
-  criterionId: Uuid;
-  createdAt: IsoDateTime;
-};
-
-type InterventionTarget = { studentId: Uuid; classId: null } | { studentId: null; classId: Uuid };
-
-export type Intervention = {
-  id: Uuid;
-  conductedById: Uuid;
-  alertId: Uuid | null;
-  type: InterventionType;
-  description: string;
-  date: IsoDateTime;
-  status: InterventionStatus;
-  nextFollowUpAt: IsoDateTime | null;
-  notifyFamily: boolean;
+  tipo: TipoCriterio;
+  limite: number;
+  janelaSemanas: number | null;
+  ativo: boolean;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
-} & InterventionTarget;
+};
 
-export type InterventionEvidence = {
+export type AlertaPrecoce = {
   id: Uuid;
-  interventionId: Uuid;
-  assessmentId: Uuid;
+  estudanteId: Uuid;
+  nivel: NivelAlerta;
+  resolvido: boolean;
+  geradoEm: IsoDateTime;
+};
+
+export type AlertaPrecoceCriterio = {
+  id: Uuid;
+  alertaId: Uuid;
+  criterioId: Uuid;
   createdAt: IsoDateTime;
 };
 
-export type LgpdConsent = {
+type AlvoIntervencao = { estudanteId: Uuid; turmaId: null } | { estudanteId: null; turmaId: Uuid };
+
+export type Intervencao = {
   id: Uuid;
-  userId: Uuid;
-  authorizedByGuardianId: Uuid | null;
-  termsVersion: string;
-  acceptedAt: IsoDateTime;
+  conduzidaPorId: Uuid;
+  alertaId: Uuid | null;
+  tipo: TipoIntervencao;
+  descricao: string;
+  data: IsoDateTime;
+  status: StatusIntervencao;
+  proximoAcompanhamento: IsoDateTime | null;
+  notificarFamilia: boolean;
+  createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
+} & AlvoIntervencao;
+
+export type IntervencaoEvidencia = {
+  id: Uuid;
+  intervencaoId: Uuid;
+  avaliacaoId: Uuid;
+  createdAt: IsoDateTime;
 };
 
-export type AuditLog = {
+export type ConsentimentoLGPD = {
   id: Uuid;
-  userId: Uuid | null;
-  action: AuditAction;
-  target: string;
-  detail: string | null;
-  occurredAt: IsoDateTime;
+  titularId: Uuid;
+  autorizadoPorId: Uuid | null;
+  versaoTermo: string;
+  aceitoEm: IsoDateTime;
 };
 
-export type Notification = {
+export type RegistroAuditoria = {
   id: Uuid;
-  recipientId: Uuid;
-  type: NotificationType;
-  title: string;
-  message: string;
-  read: boolean;
+  usuarioId: Uuid | null;
+  acao: AcaoAuditoria;
+  objeto: string;
+  detalhe: string | null;
+  ocorridoEm: IsoDateTime;
+};
+
+export type Notificacao = {
+  id: Uuid;
+  destinatarioId: Uuid;
+  tipo: TipoNotificacao;
+  titulo: string;
+  mensagem: string;
+  lida: boolean;
   createdAt: IsoDateTime;
 };
