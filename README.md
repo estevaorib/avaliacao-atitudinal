@@ -26,7 +26,7 @@ Este marco (**Modelo de Domínio e Interface Mock**) entrega o modelo completo d
 Pré-requisitos:
 
 - **Node.js 20.9 ou superior**
-- **npm 10 ou superior**. 
+- **npm 10 ou superior** 
 
 ```bash
 git clone https://github.com/estevaorib/avaliacao-atitudinal.git
@@ -115,6 +115,44 @@ O ER foi derivado do UML para PostgreSQL e exportado pelo DBeaver em notação p
   - As tabelas editáveis também têm `updated_at`.
   - Todas as datas usam `TIMESTAMPTZ`.
 - **Diferença de notação:** o DBeaver desenha o lado "muitos" sempre como `1..n`. Onde o UML diz `0..*`, vale o UML.
+
+O DBeaver não desenha restrições `UNIQUE` nem índices, por isso eles estão listados abaixo.
+
+**Restrições `UNIQUE`**
+
+| Tabela                    | Colunas                        | Motivo                                          |
+| ------------------------- | ------------------------------ | ----------------------------------------------- |
+| `students`                | `registration`                 | A matrícula é o identificador natural na escola |
+| `usuarios`                | `email`                        | O e-mail é o login                              |
+| `usuarios`                | `estudante_id`                 | Uma conta por estudante                         |
+| `cursos`                  | `nome`                         | Evita curso duplicado                           |
+| `disciplinas`             | `nome`                         | Evita disciplina duplicada                      |
+| `categorias_atitude`      | `nome`                         | Evita categoria duplicada                       |
+| `turmas`                  | `(curso_id, nome, ano_letivo)` | Não existem duas "1º A" no mesmo curso e ano    |
+| `periodos_letivos`        | `(ano_letivo, numero)`         | Um único "1º bimestre" por ano                  |
+| `perguntas_autoavaliacao` | `(autoavaliacao_id, ordem)`    | Duas perguntas não ocupam a mesma posição       |
+| `respostas_autoavaliacao` | `(pergunta_id, estudante_id)`  | Uma resposta por pergunta e por estudante       |
+| `decisoes_mediacao`       | `conversa_id`                  | Uma conversa tem no máximo uma decisão (`0..1`) |
+| `desempenhos_academicos`  | `(estudante_id, periodo_id)`   | Um consolidado por estudante e período          |
+| Tabelas de ligação        | Par de FKs                     | Impede que o mesmo par se repita                |
+
+**Índices** (além dos criados automaticamente para PK e `UNIQUE`)
+
+| Tabela                    | Colunas                                                                                                                                 | Consulta atendida                              |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `students`                | `turma_id`                                                                                                                              | Listar os estudantes de uma turma              |
+| `avaliacoes_atitudinais`  | `(estudante_id, data)`                                                                                                                  | Histórico do estudante em ordem cronológica    |
+| `avaliacoes_atitudinais`  | `professor_id`, `categoria_id`, `periodo_id`                                                                                            | Dashboards por professor, dimensão e período   |
+| `devolutivas`             | `estudante_id`                                                                                                                          | Devolutivas do estudante                       |
+| `alertas_precoces`        | `(estudante_id, resolvido)`                                                                                                             | Alertas em aberto de um estudante              |
+| `intervencoes`            | `estudante_id`, `turma_id`, `status`                                                                                                    | Histórico e acompanhamento das intervenções    |
+| `conversas`               | `avaliacao_id`, `devolutiva_id`, `status`                                                                                               | Contestações de um registro e fila de mediação |
+| `mensagens`               | `(conversa_id, enviada_em)`                                                                                                             | Mensagens de uma conversa em ordem             |
+| `notificacoes`            | `(destinatario_id, lida)`                                                                                                               | Notificações não lidas do usuário              |
+| `aulas`                   | `professor_id`, `turma_id`                                                                                                              | Turmas de um professor                         |
+| `responsaveis_estudantes` | `estudante_id`                                                                                                                          | Responsáveis de um estudante                   |
+| `registros_auditoria`     | `ocorrido_em`, `usuario_id`                                                                                                             | Consulta da auditoria por data e por usuário   |
+| Outras FKs consultadas    | `indicadores_atitude.categoria_id`, `autoavaliacoes.turma_id`, `respostas_autoavaliacao.estudante_id`, `consentimentos_lgpd.titular_id` | Buscas pela entidade relacionada               |
 
 ### 3. Tipos do domínio (`src/types/domain.ts`)
 
