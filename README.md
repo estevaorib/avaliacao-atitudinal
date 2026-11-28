@@ -37,7 +37,7 @@ npm run dev
 
 Abra <http://localhost:3000/lab/students>.
 
-Para verificar os tipos, rode `npx tsc --noEmit`. Se aparecer um erro sobre `LayoutProps` antes da primeira execução do `npm run dev`, rode `npx next typegen` uma vez.
+Para verificar os tipos, rode `npx tsc --noEmit`.
 
 ## Arquivos produzidos
 
