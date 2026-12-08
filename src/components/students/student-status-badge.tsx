@@ -10,14 +10,14 @@ const STATUS_LABEL: Record<StudentStatus, string> = {
 };
 
 const STATUS_BADGE_CLASS: Record<StudentStatus, string> = {
-  active: "bg-[#e3f1e4] text-text",
-  inactive: "bg-gray-100 text-text",
+  active: "bg-success-soft text-text",
+  inactive: "bg-neutral-soft text-text",
   transferred: "bg-secondary text-text",
 };
 
 const STATUS_DOT_CLASS: Record<StudentStatus, string> = {
-  active: "bg-green-600",
-  inactive: "bg-gray-500",
+  active: "bg-success",
+  inactive: "bg-neutral",
   transferred: "bg-accent",
 };
 
@@ -28,14 +28,14 @@ export function StudentStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+        "rounded-pill inline-flex shrink-0 items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium",
         STATUS_BADGE_CLASS[status],
       )}
     >
       <span
         role="img"
         aria-label={`Indicador de status: ${label}`}
-        className={cn("h-2 w-2 rounded-full", STATUS_DOT_CLASS[status])}
+        className={cn("rounded-pill h-2 w-2", STATUS_DOT_CLASS[status])}
       />
       {label}
     </span>
