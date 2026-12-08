@@ -37,7 +37,7 @@ export function StudentStatusBadge({
         aria-label={`Indicador de status: ${label}`}
         className={cn("rounded-pill h-2 w-2", STATUS_DOT_CLASS[status])}
       />
-      {label}
+      <span aria-hidden="true">{label}</span>
     </span>
   );
 }
