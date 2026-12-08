@@ -2,11 +2,9 @@
 
 import type { Student, StudentStatus } from "@/types/domain";
 
-
 type StudentCardProps = {
   student: Student;
 };
-
 
 const STATUS_LABEL: Record<StudentStatus, string> = {
   active: "Ativo",
@@ -14,25 +12,17 @@ const STATUS_LABEL: Record<StudentStatus, string> = {
   transferred: "Transferido",
 };
 
-
 const STATUS_BADGE_CLASS: Record<StudentStatus, string> = {
   active: "bg-[#e3f1e4] text-text",
   inactive: "bg-gray-100 text-text",
   transferred: "bg-secondary text-text",
 };
 
-
 const STATUS_DOT_CLASS: Record<StudentStatus, string> = {
   active: "bg-green-600",
   inactive: "bg-gray-500",
   transferred: "bg-accent",
 };
-
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "UTC" });
-}
-
 
 export function StudentCard({ student }: StudentCardProps): React.JSX.Element {
   const statusLabel = STATUS_LABEL[student.status];
@@ -59,13 +49,6 @@ export function StudentCard({ student }: StudentCardProps): React.JSX.Element {
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
         <dt className="text-gray-600">Matrícula</dt>
         <dd className="text-text font-mono">{student.registration}</dd>
-
-        <dt className="text-gray-600">Nascimento</dt>
-        <dd className="text-text">
-          <time dateTime={student.dataNascimento}>
-            {formatDate(student.dataNascimento)}
-          </time>
-        </dd>
       </dl>
     </article>
   );
