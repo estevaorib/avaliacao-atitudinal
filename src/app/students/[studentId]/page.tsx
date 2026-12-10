@@ -1,18 +1,9 @@
-"use client";
-
 import { notFound } from "next/navigation";
-import { use, useEffect, useState } from "react";
 import { StudentStatusBadge } from "@/components/students/student-status-badge";
 import { getStudent } from "@/lib/data";
-import type { IsoDateTime, Student } from "@/types/domain";
-import StudentLoading from "./loading";
+import type { IsoDateTime } from "@/types/domain";
 
 type StudentPageProps = { params: Promise<{ studentId: string }> };
-
-type PageState =
-  | { status: "loading" }
-  | { status: "error"; error: unknown }
-  | { status: "success"; student: Student | null };
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "long",
@@ -23,30 +14,11 @@ function formatDate(value: IsoDateTime): string {
   return dateFormat.format(new Date(value));
 }
 
-export default function StudentPage({
+export default async function StudentPage({
   params,
-}: StudentPageProps): React.JSX.Element {
-  const { studentId } = use(params);
-  const [state, setState] = useState<PageState>({ status: "loading" });
-
-  useEffect(() => {
-    let cancelled = false;
-    getStudent(studentId)
-      .then((student) => {
-        if (!cancelled) setState({ status: "success", student });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) setState({ status: "error", error });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [studentId]);
-
-  if (state.status === "loading") return <StudentLoading />;
-  if (state.status === "error") throw state.error;
-
-  const { student } = state;
+}: StudentPageProps): Promise<React.JSX.Element> {
+  const { studentId } = await params;
+  const student = await getStudent(studentId);
   if (!student) notFound();
 
   const fields = [
