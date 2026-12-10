@@ -1,5 +1,3 @@
-"use client";
-
 import type { Student } from "@/types/domain";
 import { StudentStatusBadge } from "./student-status-badge";
 
