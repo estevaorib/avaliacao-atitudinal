@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ThemeProvider } from "@/lib/theme/theme-provider";
+import { themeScript } from "@/lib/theme/theme-script";
 import { cn } from "@/lib/utils/cn";
 import "./globals.css";
 
@@ -33,8 +35,14 @@ export default function RootLayout({
         geistMono.variable,
         "h-full antialiased",
       )}
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }
