@@ -26,7 +26,7 @@ Este marco (**Modelo de Domínio e Interface Mock**) entrega o modelo completo d
 Pré-requisitos:
 
 - **Node.js 20.9 ou superior**
-- **npm 10 ou superior** 
+- **npm 10 ou superior**
 
 ```bash
 git clone https://github.com/estevaorib/avaliacao-atitudinal.git
@@ -197,6 +197,123 @@ Para testar os outros estados, edite `listStudents` em `src/lib/data/index.ts`:
 
 - **Erro:** descomente a linha `throw new Error(...)`.
 - **Vazio:** troque o `return` pela linha `return [];`.
+
+## Banco de dados
+
+O banco é PostgreSQL no Supabase.
+
+| Item                   | Arquivo                                                 |
+| ---------------------- | ------------------------------------------------------- |
+| Configuração da CLI v3 | `supabase/config.jsonc`                                 |
+| Migração               | `supabase/migrations/20261205182106_initial_schema.sql` |
+| Seed                   | `supabase/seeds/seed.sql`                               |
+
+**Tabela `students`**
+
+| Coluna            | Tipo          | Restrição                                                             |
+| ----------------- | ------------- | --------------------------------------------------------------------- |
+| `id`              | `uuid`        | PK, `default gen_random_uuid()`                                       |
+| `nome`            | `text`        | `NOT NULL`, `CHECK (char_length(nome) between 2 and 120)`             |
+| `registration`    | `text`        | `NOT NULL`, `UNIQUE`                                                  |
+| `data_nascimento` | `timestamptz` | `NOT NULL`                                                            |
+| `status`          | `text`        | `NOT NULL`, `CHECK (status in ('active', 'inactive', 'transferred'))` |
+| `turma_id`        | `uuid`        | `NOT NULL`, FK → `turmas(id)`, com índice                             |
+| `created_at`      | `timestamptz` | `NOT NULL`, `default now()`                                           |
+| `updated_at`      | `timestamptz` | `NOT NULL`, `default now()`                                           |
+
+**Tabela `turmas`:** `id` (`uuid`, PK), `nome` (`text`, de 1 a 60 caracteres), `ano_letivo` (`int`, entre 2000 e 2100), `created_at` e `updated_at`.
+
+Decisões:
+
+- **`nome` em vez de `name`:** mantém a coerência com o UML, o ER e o `domain.ts` do marco anterior.
+- **`registration` é `UNIQUE`:** a matrícula identifica o estudante na escola. Duas linhas com a mesma matrícula seriam o mesmo aluno duplicado.
+- **`status` tem `CHECK`:** o banco recusa valores fora da união de literais `StudentStatus` do `domain.ts`.
+- **`pgcrypto` é habilitada explicitamente:** garante a função `gen_random_uuid()`.
+- **Tabela `turmas` mínima:** o mock já usava `turmaId`, e o ER modela `Turma` como entidade. `serie` e `curso_id` ficam para o próximo marco.
+- **`data_nascimento` é `timestamptz`:** casa com o tipo `IsoDateTime` do `domain.ts`. Na tela, a data é formatada com `timeZone: "UTC"`, para não aparecer um dia antes no fuso do Brasil.
+- **Sem RLS neste marco, de propósito:** os dados são fictícios e a aplicação só lê. A RLS entra no Capítulo 11, junto com a autenticação.
+
+**Seed:** são os mesmos 15 estudantes fictícios do mock, com pelo menos um de cada status, em 3 turmas (1º Info, 1º Edif e 2º Quim).
+
+| Comando                                 | O que faz                                                                           |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `npx supabase start`                    | Sobe o Supabase local no Docker                                                     |
+| `npx supabase db reset`                 | Recria o banco local e aplica a migração e o seed                                   |
+| `npx supabase link --project-ref <ref>` | Liga o projeto ao Supabase remoto                                                   |
+| `npx supabase db push --remote`         | Aplica as migrações no banco remoto. Sem `--remote`, a CLI v3 aplica no banco local |
+| SQL Editor do Supabase                  | Executa o `seed.sql` no banco remoto                                                |
+
+## Design e tema
+
+As cores vêm da paleta da equipe, definida no protótipo do Penpot.
+
+| Token             | Uso                                      | Claro     | Escuro    |
+| ----------------- | ---------------------------------------- | --------- | --------- |
+| `text`            | Texto principal                          | `#040316` | `#f3f2ee` |
+| `muted`           | Texto secundário                         | `#55545f` | `#a9a8b3` |
+| `background`      | Fundo da página                          | `#fcfbf8` | `#12141c` |
+| `surface`         | Cards e cabeçalho                        | `#ffffff` | `#1b1e28` |
+| `primary`         | Botão primário e borda lateral dos cards | `#7ab5b8` | `#7ab5b8` |
+| `primary-hover`   | Hover do botão primário                  | `#6aa8ab` | `#93c6c9` |
+| `on-primary`      | Texto sobre `primary`                    | `#040316` | `#040316` |
+| `secondary`       | Botão secundário e selo "Transferido"    | `#efddf8` | `#3a2f45` |
+| `secondary-hover` | Hover do botão secundário                | `#e4caf2` | `#463955` |
+| `accent`          | Sotaque: botões de ação e indicadores    | `#364359` | `#a9b8d1` |
+| `border`          | Bordas                                   | `#e4e0d7` | `#2e3240` |
+| `focus`           | Contorno de foco                         | `#364359` | `#9fd0d3` |
+| `success`         | Indicador de "Ativo"                     | `#2e7d32` | `#6cc070` |
+| `success-soft`    | Fundo do selo "Ativo"                    | `#e3f1e4` | `#1d3320` |
+| `neutral`         | Indicador de "Inativo"                   | `#6b7280` | `#9ca3af` |
+| `neutral-soft`    | Fundos neutros e hover do botão `ghost`  | `#f1f0ec` | `#262a33` |
+| `danger`          | Botão de perigo e texto de erro          | `#9b1c1c` | `#f28b8b` |
+| `danger-hover`    | Hover do botão de perigo                 | `#7f1616` | `#f5a3a3` |
+| `on-danger`       | Texto sobre `danger`                     | `#ffffff` | `#12141c` |
+| `danger-soft`     | Fundo da mensagem de erro                | `#fdf1f1` | `#3a1a1a` |
+| `danger-border`   | Borda da mensagem de erro                | `#f3c4c4` | `#6b2a2a` |
+
+**Tokens:** cores, raios, espaçamentos, tipografia e sombras vêm de `src/app/globals.css`.
+
+- As cores estão em `:root` e `[data-theme="dark"]`, e o `@theme inline` as expõe ao Tailwind.
+- O tema escuro só troca os valores das variáveis, então nenhum componente precisa mudar.
+- Os demais tokens são:
+  - raios: `rounded-card` e `rounded-pill`;
+  - espaçamentos: `page`, `gutter` e `card`;
+  - tipografia: `text-page-title` e `text-card-title`;
+  - sombra: `shadow-card`.
+- O JSX não usa cores literais.
+
+**Tema claro e escuro:**
+
+- O tema fica no atributo `data-theme` do `<html>`.
+- O `ThemeProvider` (`src/lib/theme/theme-provider.tsx`) guarda o tema escolhido e reage ao `prefers-color-scheme` quando o tema é "Sistema".
+- O `ThemeToggle` (`src/components/theme/theme-toggle.tsx`) usa o `Button` e alterna entre Claro → Escuro → Sistema.
+- A preferência fica salva no `localStorage`, na chave `"avaliacao-atitudinal:theme"`.
+- O script anti-FOUC (`src/lib/theme/theme-script.ts`) roda no `<head>` e aplica o tema antes da hidratação, então a página não pisca ao recarregar.
+
+**Contraste:** todas as combinações de texto passam do mínimo de 4.5:1 exigido pelo nível AA.
+
+| Combinação                                        | Claro | Escuro |
+| ------------------------------------------------- | ----- | ------ |
+| `on-primary` sobre `primary`                      | 8.9   | 8.9    |
+| `text` sobre `secondary`                          | 15.9  | 11.2   |
+| `on-danger` sobre `danger`                        | 8.2   | 7.7    |
+| `text` sobre `background`                         | 19.7  | 16.4   |
+| `muted` sobre `surface`                           | 7.4   | 7.1    |
+| `focus` sobre `background` (contorno, mínimo 3:1) | 9.7   | 10.9   |
+
+**Button** (`src/components/ui/button.tsx`):
+
+- As variantes são feitas com CVA:
+  - `variant`: `primary` (padrão), `secondary`, `danger` ou `ghost`;
+  - `size`: `sm`, `md` (padrão) ou `lg`.
+- Usa `rounded-pill`, como no protótipo.
+- O foco por teclado mostra um contorno com o token `focus` (`focus-visible`).
+- O `type` é `"button"` por padrão.
+
+**Breakpoints:** o layout foi verificado em 375 px (mobile), 768 px (tablet) e 1280 px (desktop), sem rolagem horizontal.
+
+- A grade de estudantes usa a variante `sm:` do Tailwind: 1 coluna até 639 px e 2 colunas a partir de 640 px.
+- As variantes `md:` e `lg:` ainda não são usadas.
 
 ## Observações e limitações
 
