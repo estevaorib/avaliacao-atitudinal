@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --text: #040316;
   --text-muted: #55545f;
   --background: #fcfbf8;
@@ -17,6 +18,11 @@
   --danger: #9b1c1c;
   --danger-soft: #fdf1f1;
   --danger-border: #f3c4c4;
+  --primary-hover: #6aa8ab;
+  --on-primary: #040316;
+  --secondary-hover: #e4caf2;
+  --danger-hover: #7f1616;
+  --on-danger: #ffffff;
 }
 
 @theme inline {
@@ -36,6 +42,11 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-border: var(--danger-border);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-danger-hover: var(--danger-hover);
+  --color-on-danger: var(--on-danger);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
