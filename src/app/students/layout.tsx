@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export const metadata: Metadata = { title: "Estudantes" };
 
@@ -16,7 +17,10 @@ export default function StudentsLayout({
           >
             Avaliação Atitudinal
           </Link>
-          <span className="text-muted text-sm">Estudantes</span>
+          <div className="flex items-center gap-4">
+            <span className="text-muted text-sm">Estudantes</span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="px-gutter py-page mx-auto w-full max-w-5xl flex-1">
