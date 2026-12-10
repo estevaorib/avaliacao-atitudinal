@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "types": "supabase gen types typescript --local > src/types/database.types.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
