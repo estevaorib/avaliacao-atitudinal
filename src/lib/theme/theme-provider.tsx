@@ -4,10 +4,11 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useSyncExternalStore,
 } from "react";
+import { DARK_QUERY, THEME_STORAGE_KEY } from "./theme-script";
 
 export type Theme = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
@@ -17,9 +18,6 @@ type ThemeContextValue = {
   resolvedTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
 };
-
-export const THEME_STORAGE_KEY = "avaliacao-atitudinal:theme";
-const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -71,8 +69,9 @@ function readSystemPrefersDark(): boolean {
   return window.matchMedia(DARK_QUERY).matches;
 }
 
-function subscribeNothing(): () => void {
-  return () => {};
+function resolveTheme(theme: Theme, systemPrefersDark: boolean): ResolvedTheme {
+  if (theme !== "system") return theme;
+  return systemPrefersDark ? "dark" : "light";
 }
 
 export function ThemeProvider({
@@ -88,19 +87,15 @@ export function ThemeProvider({
     readSystemPrefersDark,
     () => false,
   );
-  const isClient = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
 
-  const resolvedTheme: ResolvedTheme =
-    theme === "system" ? (systemPrefersDark ? "dark" : "light") : theme;
+  const resolvedTheme = resolveTheme(theme, systemPrefersDark);
 
-  useEffect(() => {
-    if (!isClient) return;
-    document.documentElement.dataset.theme = resolvedTheme;
-  }, [isClient, resolvedTheme]);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = resolveTheme(
+      readStoredTheme(),
+      readSystemPrefersDark(),
+    );
+  }, [resolvedTheme]);
 
   const setTheme = useCallback((next: Theme) => writeStoredTheme(next), []);
 
