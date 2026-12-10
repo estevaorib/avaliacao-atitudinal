@@ -1,36 +1,11 @@
-"use client";
-
+import { io } from "next/cache";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { StudentCard } from "@/components/students/student-card";
 import { listStudents } from "@/lib/data";
-import type { Student } from "@/types/domain";
-import StudentsLoading from "./loading";
 
-type PageState =
-  | { status: "loading" }
-  | { status: "error"; error: unknown }
-  | { status: "success"; students: Student[] };
-
-export default function StudentsPage(): React.JSX.Element {
-  const [state, setState] = useState<PageState>({ status: "loading" });
-
-  useEffect(() => {
-    let cancelled = false;
-    listStudents()
-      .then((students) => {
-        if (!cancelled) setState({ status: "success", students });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) setState({ status: "error", error });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (state.status === "loading") return <StudentsLoading />;
-  if (state.status === "error") throw state.error;
+export default async function StudentsPage(): Promise<React.JSX.Element> {
+  await io();
+  const students = await listStudents();
 
   return (
     <>
@@ -38,7 +13,7 @@ export default function StudentsPage(): React.JSX.Element {
         Estudantes
       </h1>
 
-      {state.students.length === 0 && (
+      {students.length === 0 && (
         <p
           role="status"
           className="rounded-card border-border bg-surface p-card border text-sm"
@@ -47,12 +22,12 @@ export default function StudentsPage(): React.JSX.Element {
         </p>
       )}
 
-      {state.students.length > 0 && (
+      {students.length > 0 && (
         <ul
           aria-label="Lista de estudantes"
           className="gap-gutter grid sm:grid-cols-2"
         >
-          {state.students.map((student) => (
+          {students.map((student) => (
             <li key={student.id}>
               <Link
                 href={`/students/${student.id}`}
