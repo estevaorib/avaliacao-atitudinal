@@ -1,30 +1,45 @@
-import type { Student, Uuid } from "@/types/domain";
-import { MOCK_STUDENTS } from "./students";
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/types/database.types";
+import type { IsoDateTime, Student, StudentStatus, Uuid } from "@/types/domain";
 
-const MIN_DELAY_MS = 500;
-const MAX_DELAY_MS = 1000;
+const INVALID_UUID_CODE = "22P02";
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-function randomDelay(): number {
-  return (
-    MIN_DELAY_MS + Math.floor(Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS + 1))
-  );
+function toIsoDateTime(value: string): IsoDateTime {
+  return new Date(value).toISOString() as IsoDateTime;
 }
 
-// Lista todos os estudantes.
-// Retorna uma cópia do array
+function toStudent(row: Tables<"students">): Student {
+  return {
+    id: row.id,
+    nome: row.nome,
+    registration: row.registration,
+    dataNascimento: toIsoDateTime(row.data_nascimento),
+    status: row.status as StudentStatus,
+    turmaId: row.turma_id,
+    createdAt: toIsoDateTime(row.created_at),
+    updatedAt: toIsoDateTime(row.updated_at),
+  };
+}
+
 export async function listStudents(): Promise<Student[]> {
-  await delay(randomDelay());
-  //throw new Error("falha simulada na conexão");
-  return MOCK_STUDENTS.map((student) => ({ ...student }));
-  //return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("students")
+    .select("*")
+    .order("nome");
+  if (error) throw new Error(error.message);
+  return data.map(toStudent);
 }
 
-// Busca um estudante pelo id.
 export async function getStudent(id: Uuid): Promise<Student | null> {
-  await delay(randomDelay());
-  const student = MOCK_STUDENTS.find((item) => item.id === id);
-  return student ? { ...student } : null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("students")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error?.code === INVALID_UUID_CODE) return null;
+  if (error) throw new Error(error.message);
+  return data ? toStudent(data) : null;
 }

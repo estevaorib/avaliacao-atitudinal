@@ -1,10 +1,8 @@
-import { io } from "next/cache";
 import Link from "next/link";
 import { StudentCard } from "@/components/students/student-card";
 import { listStudents } from "@/lib/data";
 
 export default async function StudentsPage(): Promise<React.JSX.Element> {
-  await io();
   const students = await listStudents();
 
   return (
